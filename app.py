@@ -495,6 +495,25 @@ def predict():
 
     probabilities = model.predict_proba([input_vector])[0]
 
+    print("\n========== MODEL DEBUGGING ==========")
+
+    print("Selected Symptoms:", selected_symptoms)
+
+    print("Number of Symptoms Selected:", len(selected_symptoms))
+
+    print("Input Vector:", input_vector)
+
+    print("Number of Features:", len(input_vector))
+
+    print("Non-zero Features:", np.count_nonzero(input_vector))
+
+    print("Predicted Disease:", prediction)
+
+    print("Prediction Confidence:",
+      round(max(probabilities) * 100, 2), "%")
+
+    print("=====================================\n")
+
     disease_classes = model.classes_
 
     top_indices = np.argsort(probabilities)[-3:][::-1]
@@ -583,6 +602,8 @@ def predict():
         main_prediction,
         selected_symptoms
     )
+    print("Predicted Disease:", main_prediction)
+    print("Calculated Risk Level:", risk_level)
 
     return jsonify({
 

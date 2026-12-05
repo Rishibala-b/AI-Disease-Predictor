@@ -768,9 +768,7 @@ function closeGeminiChat() {
             const emergencyAlert = document.getElementById('emergency-alert');
             
             // Check for emergency conditions
-            const isEmergency = emergencyConditions.some(condition => 
-                data.disease.toLowerCase().includes(condition.toLowerCase())
-            );
+            const isEmergency = data.risk_level === 'critical';
 
             if (isEmergency) {
                 emergencyAlert.classList.remove('hidden');
@@ -783,7 +781,7 @@ function closeGeminiChat() {
             document.getElementById('disease-description').textContent = data.description;
 
             // Update risk level (simulated based on disease type)
-            updateRiskLevel(data.disease);
+            updateRiskLevel(data.risk_level);
 
             // Update precautions
             const precautionsList = document.getElementById('precautions-list');
@@ -803,48 +801,88 @@ function closeGeminiChat() {
             resultsSection.scrollIntoView({ behavior: 'smooth' });
         }
 
-        function updateRiskLevel(disease) {
+        
+        function updateRiskLevel(risk) {
+
             const riskIndicator = document.getElementById('risk-indicator');
             const riskLevel = document.getElementById('risk-level');
             const riskBar = document.getElementById('risk-bar');
             const riskDescription = document.getElementById('risk-description');
 
-            // Simulate risk assessment based on disease
-            let risk, color, description, percentage;
+            let color, description, percentage, background;
 
-            if (emergencyConditions.some(condition => disease.toLowerCase().includes(condition.toLowerCase()))) {
-                risk = 'Critical';
-                color = 'bg-red-500';
-                description = 'Immediate medical attention required';
-                percentage = 90;
-                riskIndicator.className = 'mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700';
-            } else if (['tuberculosis', 'hepatitis', 'pneumonia'].some(condition => disease.toLowerCase().includes(condition.toLowerCase()))) {
-                risk = 'High';
-                color = 'bg-orange-500';
-                description = 'Should consult a doctor soon';
-                percentage = 70;
-                riskIndicator.className = 'mb-6 p-4 rounded-xl bg-orange-50 dark:bg-orange-900/30 border border-orange-200 dark:border-orange-700';
-            } else if (['allergy', 'common cold', 'acne'].some(condition => disease.toLowerCase().includes(condition.toLowerCase()))) {
-                risk = 'Low';
-                color = 'bg-green-500';
-                description = 'Generally manageable with proper care';
-                percentage = 30;
-                riskIndicator.className = 'mb-6 p-4 rounded-xl bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-700';
-            } else {
-                risk = 'Moderate';
-                color = 'bg-yellow-500';
-                description = 'Monitor symptoms and consider medical consultation';
-                percentage = 50;
-                riskIndicator.className = 'mb-6 p-4 rounded-xl bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-700';
+    // Use the risk level received from Flask
+            switch (risk.toLowerCase()) {
+
+                case 'critical':
+
+                    risk = 'Critical';
+                    color = 'bg-red-500';
+                    percentage = 100;
+                    description = 'Potential emergency symptoms detected. Seek immediate medical attention.';
+                    background = 'bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700';
+
+                break;
+
+                case 'high':
+
+                    risk = 'High';
+                    color = 'bg-orange-500';
+                    percentage = 75;
+                    description = 'Higher-risk condition indicated. Consult a healthcare professional promptly.';
+                    background = 'bg-orange-50 dark:bg-orange-900/30 border border-orange-200 dark:border-orange-700';
+
+                break;
+
+                case 'moderate':
+
+                    risk = 'Moderate';
+                    color = 'bg-yellow-500';
+                    percentage = 50;
+                    description = 'Monitor symptoms and seek medical advice for proper evaluation.';
+                    background = 'bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-700';
+
+                break;
+
+                case 'low':
+
+                    risk = 'Low';
+                    color = 'bg-green-500';
+                    percentage = 25;
+                    description = 'Lower preliminary risk category. Consult a doctor if symptoms persist or worsen.';
+                    background = 'bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-700';
+
+                 break;
+
+                default:
+
+                    risk = 'Unknown';
+                    color = 'bg-gray-500';
+                    percentage = 0;
+                    description = 'Risk information is unavailable. Please consult a healthcare professional.';
+                    background = 'bg-gray-50 dark:bg-gray-900/30 border border-gray-200 dark:border-gray-700';
+
+                break;
             }
 
+    // Update risk indicator
+            riskIndicator.className = `mb-6 p-4 rounded-xl ${background}`;
+
             riskLevel.textContent = risk;
-            riskLevel.className = `font-bold text-gray-800 dark:text-gray-200 ${color.replace('bg-', 'text-')}`;
-            riskBar.className = `h-3 rounded-full transition-all duration-500 ${color}`;
+
+            riskLevel.className =
+                `font-bold text-gray-800 dark:text-gray-200 ${color.replace('bg-', 'text-')}`;
+
+            riskBar.className =
+                `h-3 rounded-full transition-all duration-500 ${color}`;
+
             riskBar.style.width = `${percentage}%`;
+
             riskDescription.textContent = description;
+
             riskDescription.className = 'text-gray-600 dark:text-gray-300';
         }
+
 
         // Additional functions for action buttons
         function printReport() {
